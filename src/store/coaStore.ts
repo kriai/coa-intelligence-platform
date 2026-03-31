@@ -82,6 +82,7 @@ interface CoAStore {
 
   // Snapshots
   snapshots: Snapshot[];
+  setSnapshots: (s: Snapshot[]) => void;
   saveSnapshot: () => void;
   removeSnapshot: (index: number) => void;
 
@@ -220,6 +221,7 @@ export const useCoaStore = create<CoAStore>((set, get) => ({
 
   // ─── Snapshots ────────────────────────────────────────────────────────────
   snapshots: [],
+  setSnapshots: (snapshots) => set({ snapshots }),
   saveSnapshot: () => {
     const { accounts, snapshots } = get();
     const name = `v${snapshots.length + 1} — ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;

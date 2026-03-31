@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useCoaStore } from './store/coaStore';
+import { loadSession } from './lib/supabase';
 import Topbar from './components/layout/Topbar';
 import StepNav from './components/layout/StepNav';
 import IngestStep from './components/steps/IngestStep';
@@ -11,7 +12,20 @@ import SettingsModal from './components/modals/SettingsModal';
 
 export default function App() {
   const currentStep = useCoaStore(s => s.currentStep);
+  const sessionId = useCoaStore(s => s.sessionId);
+  const setAccounts = useCoaStore(s => s.setAccounts);
+  const setSnapshots = useCoaStore(s => s.setSnapshots);
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Reload session from Supabase on startup
+  useEffect(() => {
+    loadSession(sessionId).then(session => {
+      if (!session) return;
+      if (session.accounts?.length) setAccounts(session.accounts);
+      if (session.snapshots?.length) setSnapshots(session.snapshots);
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <>
